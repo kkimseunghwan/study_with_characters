@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 import pymupdf
-from figure_metadata import caption_for, metadata_for, read_document_text, ruled_tables
+from figure_metadata import caption_for, metadata_for, panel_layout, read_document_text, ruled_tables
 
 
 # ==================================================
@@ -205,18 +205,21 @@ def extract_pdfs(input_path, output_path):
 
                 captions, references = read_document_text(doc)
                 records = []
+                groups = []
                 for page in doc:
 
                     page_captions = captions[page.number]
                     figures = find_figures(page, page_captions)
 
+                    expanded, nearby = panel_layout(page, figures, page_captions)
+                    page_groups = {}
                     for number, region in enumerate(
                         figures,
                         start=1
                     ):
 
                         clip = (
-                            region
+                            expanded[number - 1]
                             + (
                                 -PADDING,
                                 -PADDING,
@@ -242,7 +245,13 @@ def extract_pdfs(input_path, output_path):
                         pix.save(str(save_path))
 
                         caption, status = caption_for(region, page_captions)
-                        records.append(metadata_for(filename, page, clip, caption, status, references))
+                        record = metadata_for(filename, page, clip, caption, status, references)
+                        record['region_bbox'] = list(region)
+                        record['nearby_text'] = nearby[number - 1]
+                        record['group_image'] = None
+                        records.append(record)
+                        if caption:
+                            page_groups.setdefault(tuple(caption['box']), []).append(record)
 
                         count += 1
                         total += 1
@@ -264,8 +273,27 @@ def extract_pdfs(input_path, output_path):
                                 )
                             )
 
+                    for caption_box, panels in page_groups.items():
+                        if len(panels) < 2:
+                            continue
+                        full = pymupdf.Rect(caption_box)
+                        for panel in panels:
+                            full |= pymupdf.Rect(panel['bbox'])
+                        full = (full + (-PADDING, -PADDING, PADDING, PADDING)) & (
+                            page.rect * page.derotation_matrix)
+                        name = panels[0]['image_path'].replace('.png', '_group.png')
+                        pix = page.get_pixmap(clip=full * page.rotation_matrix, dpi=DPI,
+                                              alpha=False, annots=False)
+                        pix.save(str(save_dir / name))
+                        for panel in panels:
+                            panel['group_image'] = name
+                        groups.append({'image_path': name, 'label': panels[0]['label'],
+                                       'page': page.number + 1, 'bbox': list(full),
+                                       'panels': [p['image_path'] for p in panels]})
+
                 manifest = {
-                    "schema_version": 1,
+                    "schema_version": 2,
+                    "groups": groups,
                     "source_pdf": os.path.relpath(pdf_path, save_dir),
                     "bbox_space": "unrotated PDF page, points, origin top-left",
                     "images": records,
