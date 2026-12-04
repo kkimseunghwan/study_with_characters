@@ -31,7 +31,7 @@ def send_message(message, *, character=DEFAULT_CHARACTER, model=None,
 
     user_turn = {"role": "user", "parts": [{"text": message}]}
     request = {
-        "model": model or os.environ["FIRST_GEMINI_API_KEY"] or DEFAULT_MODEL,
+        "model": model or os.getenv("GEMINI_MODEL") or DEFAULT_MODEL,
         "contents": [*(history or []), user_turn],
         "instruction": instruction,
         "timeout_ms": max(1, math.ceil(timeout_seconds * 1000)),
