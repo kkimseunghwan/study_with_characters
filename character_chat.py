@@ -26,12 +26,12 @@ def send_message(message, *, character=DEFAULT_CHARACTER, model=None,
     instruction = Path(character).expanduser().read_text(encoding="utf-8-sig").strip()
     if not instruction:
         raise ValueError("캐릭터 설정이 비어 있습니다.")
-    if not os.getenv("GEMINI_API_KEY", "").strip():
+    if not os.environ["FIRST_GEMINI_API_KEY"].strip():
         raise ValueError("GEMINI_API_KEY를 설정해 주세요.")
 
     user_turn = {"role": "user", "parts": [{"text": message}]}
     request = {
-        "model": model or os.getenv("GEMINI_MODEL") or DEFAULT_MODEL,
+        "model": model or os.environ["FIRST_GEMINI_API_KEY"] or DEFAULT_MODEL,
         "contents": [*(history or []), user_turn],
         "instruction": instruction,
         "timeout_ms": max(1, math.ceil(timeout_seconds * 1000)),
@@ -66,7 +66,7 @@ def run_worker():
 
     request = json.load(sys.stdin)
     try:
-        with genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip(),
+        with genai.Client(api_key=os.environ["FIRST_GEMINI_API_KEY"].strip(),
                           http_options={"timeout": request["timeout_ms"]}) as client:
             response = client.models.generate_content(
                 model=request["model"], contents=request["contents"],
