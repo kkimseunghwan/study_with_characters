@@ -1,11 +1,14 @@
 
 # !pip install "PyMuPDF>=1.26.6,<2"
 
-import zipfile
+import argparse
+import json
+import os
+import tempfile
 from pathlib import Path
 
 import pymupdf
-from IPython.display import Image, display
+from figure_metadata import caption_for, metadata_for, read_document_text, ruled_tables
 
 
 # ==================================================
@@ -13,7 +16,7 @@ from IPython.display import Image, display
 # ==================================================
 
 INPUT_PATH = "./_documents/paper_1/source/original.pdf"
-OUTPUT_PATH = "/workspaces/study_with_characters/_documents/paper_1/figure"
+OUTPUT_PATH = "./_documents/paper_1/figure"
 
 DPI = 300              # 이미지 저장 해상도
 PREVIEW_LIMIT = 3      # 미리보기 개수 (0: 비활성화)
@@ -32,7 +35,7 @@ OVERLAP_RATIO = 0.90   # 중복 그림 판단 기준
 # 그림 영역 탐색
 # ==================================================
 
-def find_figures(page):
+def find_figures(page, captions):
     """비트맵 이미지와 벡터 그래프의 후보 영역을 찾습니다."""
 
     regions = [
@@ -47,12 +50,12 @@ def find_figures(page):
         )
     )
 
+    regions.extend(ruled_tables(page, captions))
+    bounds = page.rect * page.derotation_matrix
     candidates = []
 
     for region in regions:
-        region = (
-            region * page.rotation_matrix
-        ) & page.rect
+        region = region & bounds
 
         area = region.get_area()
 
@@ -162,7 +165,6 @@ def extract_pdfs(input_path, output_path):
     error_count = 0
 
     previews = []
-    saved_files = []
 
     print("=" * 60)
     print(f"입력 경로: {input_path}")
@@ -193,16 +195,20 @@ def extract_pdfs(input_path, output_path):
                     pdf_path.parent.relative_to(base_path)
                 )
 
-                save_dir = output_path
+                save_dir = (output_path if input_path.is_file() else
+                            output_path / relative_parent / pdf_path.name)
 
                 save_dir.mkdir(
                     parents=True,
                     exist_ok=True
                 )
 
+                captions, references = read_document_text(doc)
+                records = []
                 for page in doc:
 
-                    figures = find_figures(page)
+                    page_captions = captions[page.number]
+                    figures = find_figures(page, page_captions)
 
                     for number, region in enumerate(
                         figures,
@@ -217,10 +223,10 @@ def extract_pdfs(input_path, output_path):
                                 PADDING,
                                 PADDING
                             )
-                        ) & page.rect
+                        ) & (page.rect * page.derotation_matrix)
 
                         pix = page.get_pixmap(
-                            clip=clip,
+                            clip=clip * page.rotation_matrix,
                             dpi=DPI,
                             alpha=False,
                             annots=False
@@ -228,14 +234,15 @@ def extract_pdfs(input_path, output_path):
 
                         filename = (
                             f"page_{page.number + 1:03d}"
-                            f"_pic_{number:02d}.png"
+                            f"_fig_{number:02d}.png"
                         )
 
                         save_path = save_dir / filename
 
                         pix.save(str(save_path))
 
-                        saved_files.append(save_path)
+                        caption, status = caption_for(region, page_captions)
+                        records.append(metadata_for(filename, page, clip, caption, status, references))
 
                         count += 1
                         total += 1
@@ -244,7 +251,7 @@ def extract_pdfs(input_path, output_path):
                         if len(previews) < PREVIEW_LIMIT:
 
                             thumb = page.get_pixmap(
-                                clip=clip,
+                                clip=clip * page.rotation_matrix,
                                 dpi=90,
                                 alpha=False,
                                 annots=False
@@ -257,6 +264,22 @@ def extract_pdfs(input_path, output_path):
                                 )
                             )
 
+                manifest = {
+                    "schema_version": 1,
+                    "source_pdf": os.path.relpath(pdf_path, save_dir),
+                    "bbox_space": "unrotated PDF page, points, origin top-left",
+                    "images": records,
+                }
+                with tempfile.NamedTemporaryFile(
+                    mode="w", encoding="utf-8", dir=save_dir, delete=False
+                ) as temp:
+                    try:
+                        json.dump(manifest, temp, ensure_ascii=False, indent=2)
+                        temp.write("\n")
+                        temp.close()
+                        os.replace(temp.name, save_dir / "metadata.json")
+                    finally:
+                        Path(temp.name).unlink(missing_ok=True)
                 success_count += 1
 
                 print(f"[완료] 그림 후보 {count}개 저장")
@@ -271,6 +294,12 @@ def extract_pdfs(input_path, output_path):
     # ==================================================
     # 결과 미리보기
     # ==================================================
+
+    if previews:
+        try:
+            from IPython.display import Image, display
+        except ImportError:
+            previews = []
 
     if previews:
 
@@ -305,4 +334,10 @@ def extract_pdfs(input_path, output_path):
 # 실행
 # ==================================================
 
-extract_pdfs(INPUT_PATH, OUTPUT_PATH)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="논문 이미지, 캡션 및 본문 참조 추출")
+    parser.add_argument("--input", default=INPUT_PATH)
+    parser.add_argument("--output", default=OUTPUT_PATH)
+    args = parser.parse_args()
+    extract_pdfs(args.input, args.output)
+
