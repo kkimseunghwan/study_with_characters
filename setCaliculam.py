@@ -47,10 +47,11 @@ def load_prompts(path):
 
 def main():
     total_start = time.perf_counter()
-    pdf_path = Path(PDF_PATH).expanduser().resolve()
-    prompt_path = Path(PROMPT_PATH).expanduser().resolve()
-    output_dir = Path(OUTPUT_DIR).expanduser().resolve()
+    pdf_path = (BASE_DIR / Path(PDF_PATH).expanduser()).resolve()
+    prompt_path = (BASE_DIR / Path(PROMPT_PATH).expanduser()).resolve()
+    output_dir = (BASE_DIR / Path(OUTPUT_DIR).expanduser()).resolve()
 
+    print(f"선택된 논문: {pdf_path}", flush=True)
     if not pdf_path.is_file() or pdf_path.suffix.lower() != ".pdf":
         raise ValueError(f"유효한 PDF 파일 경로를 지정하세요: {pdf_path}")
     system_prompt, user_prompt = load_prompts(prompt_path)
@@ -60,10 +61,9 @@ def main():
         print(f"[주의] 기존 결과를 덮어씁니다: {output_path}")
     client = genai.Client(api_key=get_api_key())
     uploaded_file = None
-    print(f"선택된 논문: {pdf_path}")
 
     try:
-        print("\nGemini API 서버로 논문 전송 중...")
+        print("\nGemini API 서버로 논문 전송 중...", flush=True)
         start = time.perf_counter()
         uploaded_file = client.files.upload(file=pdf_path)
         # 파일 상태가 PROCESSING인 경우 준비가 완료될 때까지 확인
@@ -78,7 +78,7 @@ def main():
         upload_elapsed = time.perf_counter() - start
         print(f"파일 전송 및 준비 완료: {upload_elapsed:.4f}초")
 
-        print("\n논문 분석 및 교육과정 설계 중...\n")
+        print("\n논문 분석 및 교육과정 설계 중...\n", flush=True)
         start = time.perf_counter()
         interaction = client.interactions.create(
             model=MODEL,
@@ -125,4 +125,7 @@ def main():
     usage = getattr(interaction, "usage", None)
     if usage is not None:
         print("\n[토큰 사용량]", usage, sep="\n")
-        output_tokens = getattr(usage, "total_output_tokens", None)
+
+
+if __name__ == "__main__":
+    main()
