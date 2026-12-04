@@ -1,0 +1,587 @@
+{
+  "schema_version": 2,
+  "groups": [
+    {
+      "image_path": "page_004_fig_01_group.png",
+      "label": "Figure 2",
+      "page": 4,
+      "bbox": [
+        104.0,
+        63.19947814941406,
+        507.9972229003906,
+        299.3350830078125
+      ],
+      "panels": [
+        "page_004_fig_01.png",
+        "page_004_fig_02.png"
+      ]
+    }
+  ],
+  "source_pdf": "../source/original.pdf",
+  "bbox_space": "unrotated PDF page, points, origin top-left",
+  "images": [
+    {
+      "image_path": "page_003_fig_01.png",
+      "page": 3,
+      "bbox": [
+        192.5590057373047,
+        68.00198364257812,
+        419.43902587890625,
+        398.4179992675781
+      ],
+      "match_status": "matched",
+      "type": "figure",
+      "number": "1",
+      "label": "Figure 1",
+      "caption": "Figure 1: The Transformer - model architecture.",
+      "caption_bbox": [
+        210.01100158691406,
+        404.7454528808594,
+        401.99029541015625,
+        414.70806884765625
+      ],
+      "mentions": [
+        {
+          "page": 3,
+          "bbox": [
+            107.69100189208984,
+            436.75225830078125,
+            505.2474670410156,
+            468.57806396484375
+          ],
+          "text": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder, shown in the left and right halves of Figure 1, respectively."
+        }
+      ],
+      "region_bbox": [
+        196.5590057373047,
+        72.00198364257812,
+        415.43902587890625,
+        394.4179992675781
+      ],
+      "nearby_text": [],
+      "group_image": null
+    },
+    {
+      "image_path": "page_004_fig_01.png",
+      "page": 4,
+      "bbox": [
+        342.7720031738281,
+        67.19947814941406,
+        471.0119934082031,
+        271.29498291015625
+      ],
+      "match_status": "matched",
+      "type": "figure",
+      "number": "2",
+      "label": "Figure 2",
+      "caption": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several attention layers running in parallel.",
+      "caption_bbox": [
+        108.0,
+        274.3883056640625,
+        503.9972229003906,
+        295.3350830078125
+      ],
+      "mentions": [
+        {
+          "page": 4,
+          "bbox": [
+            107.53199768066406,
+            369.7023010253906,
+            504.0005187988281,
+            412.4670715332031
+          ],
+          "text": "We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of queries and keys of dimension dk, and values of dimension dv. We compute the dot products of the query with all keys, divide each by √dk, and apply a softmax function to obtain the weights on the values."
+        },
+        {
+          "page": 5,
+          "bbox": [
+            108.0,
+            74.33230590820312,
+            503.99737548828125,
+            95.27908325195312
+          ],
+          "text": "output values. These are concatenated and once again projected, resulting in the final values, as depicted in Figure 2."
+        },
+        {
+          "page": 5,
+          "bbox": [
+            135.39700317382812,
+            428.2974548339844,
+            504.00311279296875,
+            481.8960876464844
+          ],
+          "text": "• Similarly, self-attention layers in the decoder allow each position in the decoder to attend to all positions in the decoder up to and including that position. We need to prevent leftward information flow in the decoder to preserve the auto-regressive property. We implement this inside of scaled dot-product attention by masking out (setting to −∞) all values in the input of the softmax which correspond to illegal connections. See Figure 2."
+        }
+      ],
+      "region_bbox": [
+        346.7720031738281,
+        82.68698120117188,
+        467.0119934082031,
+        267.29498291015625
+      ],
+      "nearby_text": [
+        {
+          "text": "Multi-Head Attention",
+          "bbox": [
+            363.58599853515625,
+            71.19947814941406,
+            450.20074462890625,
+            81.16207885742188
+          ]
+        }
+      ],
+      "group_image": "page_004_fig_01_group.png"
+    },
+    {
+      "image_path": "page_004_fig_02.png",
+      "page": 4,
+      "bbox": [
+        143.7830047607422,
+        67.19947814941406,
+        270.2183837890625,
+        225.32098388671875
+      ],
+      "match_status": "matched",
+      "type": "figure",
+      "number": "2",
+      "label": "Figure 2",
+      "caption": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several attention layers running in parallel.",
+      "caption_bbox": [
+        108.0,
+        274.3883056640625,
+        503.9972229003906,
+        295.3350830078125
+      ],
+      "mentions": [
+        {
+          "page": 4,
+          "bbox": [
+            107.53199768066406,
+            369.7023010253906,
+            504.0005187988281,
+            412.4670715332031
+          ],
+          "text": "We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of queries and keys of dimension dk, and values of dimension dv. We compute the dot products of the query with all keys, divide each by √dk, and apply a softmax function to obtain the weights on the values."
+        },
+        {
+          "page": 5,
+          "bbox": [
+            108.0,
+            74.33230590820312,
+            503.99737548828125,
+            95.27908325195312
+          ],
+          "text": "output values. These are concatenated and once again projected, resulting in the final values, as depicted in Figure 2."
+        },
+        {
+          "page": 5,
+          "bbox": [
+            135.39700317382812,
+            428.2974548339844,
+            504.00311279296875,
+            481.8960876464844
+          ],
+          "text": "• Similarly, self-attention layers in the decoder allow each position in the decoder to attend to all positions in the decoder up to and including that position. We need to prevent leftward information flow in the decoder to preserve the auto-regressive property. We implement this inside of scaled dot-product attention by masking out (setting to −∞) all values in the input of the softmax which correspond to illegal connections. See Figure 2."
+        }
+      ],
+      "region_bbox": [
+        174.9600067138672,
+        94.02497863769531,
+        239.04000854492188,
+        221.32098388671875
+      ],
+      "nearby_text": [
+        {
+          "text": "Scaled Dot-Product Attention",
+          "bbox": [
+            147.7830047607422,
+            71.19947814941406,
+            266.2183837890625,
+            81.16207885742188
+          ]
+        }
+      ],
+      "group_image": "page_004_fig_01_group.png"
+    },
+    {
+      "image_path": "page_006_fig_01.png",
+      "page": 6,
+      "bbox": [
+        114.56999969482422,
+        109.2449951171875,
+        497.4309997558594,
+        190.8790283203125
+      ],
+      "match_status": "matched",
+      "type": "table",
+      "number": "1",
+      "label": "Table 1",
+      "caption": "Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations for different layer types. n is the sequence length, d is the representation dimension, k is the kernel size of convolutions and r the size of the neighborhood in restricted self-attention.",
+      "caption_bbox": [
+        107.69100189208984,
+        71.2754135131836,
+        504.0035705566406,
+        102.98007202148438
+      ],
+      "mentions": [
+        {
+          "page": 6,
+          "bbox": [
+            107.64099884033203,
+            690.702392578125,
+            504.3455810546875,
+            722.4310302734375
+          ],
+          "text": "As noted in Table 1, a self-attention layer connects all positions with a constant number of sequentially executed operations, whereas a recurrent layer requires O(n) sequential operations. In terms of computational complexity, self-attention layers are faster than recurrent layers when the sequence"
+        }
+      ],
+      "region_bbox": [
+        118.56999969482422,
+        113.2449951171875,
+        493.4309997558594,
+        186.8790283203125
+      ],
+      "nearby_text": [],
+      "group_image": null
+    },
+    {
+      "image_path": "page_008_fig_01.png",
+      "page": 8,
+      "bbox": [
+        126.69400024414062,
+        90.52001953125,
+        485.3070068359375,
+        247.60601806640625
+      ],
+      "match_status": "matched",
+      "type": "table",
+      "number": "2",
+      "label": "Table 2",
+      "caption": "Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the English-to-German and English-to-French newstest2014 tests at a fraction of the training cost.",
+      "caption_bbox": [
+        107.69100189208984,
+        71.19947814941406,
+        504.00311279296875,
+        92.07107543945312
+      ],
+      "mentions": [
+        {
+          "page": 8,
+          "bbox": [
+            108.0,
+            418.3014221191406,
+            504.6652526855469,
+            482.73406982421875
+          ],
+          "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4. The configuration of this model is listed in the bottom line of Table 3. Training took 3.5 days on 8 P100 GPUs. Even our base model surpasses all previously published models and ensembles, at a fraction of the training cost of any of the competitive models."
+        },
+        {
+          "page": 8,
+          "bbox": [
+            107.69100189208984,
+            598.3764038085938,
+            503.99761962890625,
+            640.9900512695312
+          ],
+          "text": "Table 2 summarizes our results and compares our translation quality and training costs to other model architectures from the literature. We estimate the number of floating point operations used to train a model by multiplying the training time, the number of GPUs used, and an estimate of the sustained single-precision floating-point capacity of each GPU 5."
+        }
+      ],
+      "region_bbox": [
+        130.69400024414062,
+        94.52001953125,
+        481.3070068359375,
+        243.60601806640625
+      ],
+      "nearby_text": [],
+      "group_image": null
+    },
+    {
+      "image_path": "page_009_fig_01.png",
+      "page": 9,
+      "bbox": [
+        104.0,
+        125.87200927734375,
+        512.7369995117188,
+        388.1730041503906
+      ],
+      "match_status": "matched",
+      "type": "table",
+      "number": "3",
+      "label": "Table 3",
+      "caption": "Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base model. All metrics are on the English-to-German translation development set, newstest2013. Listed perplexities are per-wordpiece, according to our byte-pair encoding, and should not be compared to per-word perplexities.",
+      "caption_bbox": [
+        107.69100189208984,
+        71.26016235351562,
+        504.0033264160156,
+        113.88906860351562
+      ],
+      "mentions": [
+        {
+          "page": 6,
+          "bbox": [
+            107.53199768066406,
+            437.5426940917969,
+            504.00238037109375,
+            480.236083984375
+          ],
+          "text": "We also experimented with using learned positional embeddings [9] instead, and found that the two versions produced nearly identical results (see Table 3 row (E)). We chose the sinusoidal version because it may allow the model to extrapolate to sequence lengths longer than the ones encountered during training."
+        },
+        {
+          "page": 7,
+          "bbox": [
+            107.53199768066406,
+            486.7832946777344,
+            504.0014953613281,
+            540.45703125
+          ],
+          "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds. We trained the base models for a total of 100,000 steps or 12 hours. For our big models,(described on the bottom line of table 3), step time was 1.0 seconds. The big models were trained for 300,000 steps (3.5 days)."
+        },
+        {
+          "page": 8,
+          "bbox": [
+            108.0,
+            418.3014221191406,
+            504.6652526855469,
+            482.73406982421875
+          ],
+          "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4. The configuration of this model is listed in the bottom line of Table 3. Training took 3.5 days on 8 P100 GPUs. Even our base model surpasses all previously published models and ensembles, at a fraction of the training cost of any of the competitive models."
+        },
+        {
+          "page": 9,
+          "bbox": [
+            108.0,
+            413.67529296875,
+            503.99749755859375,
+            434.6220703125
+          ],
+          "text": "development set, newstest2013. We used beam search as described in the previous section, but no checkpoint averaging. We present these results in Table 3."
+        },
+        {
+          "page": 9,
+          "bbox": [
+            108.0,
+            441.1244201660156,
+            505.24139404296875,
+            472.8290710449219
+          ],
+          "text": "In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions, keeping the amount of computation constant, as described in Section 3.2.2. While single-head attention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads."
+        },
+        {
+          "page": 9,
+          "bbox": [
+            108.0,
+            479.0249328613281,
+            505.2413024902344,
+            543.7630615234375
+          ],
+          "text": "In Table 3 rows (B), we observe that reducing the attention key size dk hurts model quality. This suggests that determining compatibility is not easy and that a more sophisticated compatibility function than dot product may be beneficial. We further observe in rows (C) and (D) that, as expected, bigger models are better, and dropout is very helpful in avoiding over-fitting. In row (E) we replace our sinusoidal positional encoding with learned positional embeddings [9], and observe nearly identical results to the base model."
+        }
+      ],
+      "region_bbox": [
+        108.0,
+        129.87200927734375,
+        508.73699951171875,
+        384.1730041503906
+      ],
+      "nearby_text": [],
+      "group_image": null
+    },
+    {
+      "image_path": "page_010_fig_01.png",
+      "page": 10,
+      "bbox": [
+        141.0500030517578,
+        89.947021484375,
+        470.95001220703125,
+        240.56201171875
+      ],
+      "match_status": "matched",
+      "type": "table",
+      "number": "4",
+      "label": "Table 4",
+      "caption": "Table 4: The Transformer generalizes well to English constituency parsing (Results are on Section 23 of WSJ)",
+      "caption_bbox": [
+        107.69100189208984,
+        71.2754135131836,
+        503.99505615234375,
+        92.07107543945312
+      ],
+      "mentions": [
+        {
+          "page": 10,
+          "bbox": [
+            108.0,
+            289.3052978515625,
+            505.6538391113281,
+            321.16107177734375
+          ],
+          "text": "Our results in Table 4 show that despite the lack of task-specific tuning our model performs sur- prisingly well, yielding better results than all previously reported models with the exception of the Recurrent Neural Network Grammar [8]."
+        }
+      ],
+      "region_bbox": [
+        145.0500030517578,
+        93.947021484375,
+        466.95001220703125,
+        236.56201171875
+      ],
+      "nearby_text": [],
+      "group_image": null
+    },
+    {
+      "image_path": "page_013_fig_01.png",
+      "page": 13,
+      "bbox": [
+        104.0,
+        68.78716278076172,
+        508.72137451171875,
+        306.05999755859375
+      ],
+      "match_status": "matched",
+      "type": "figure",
+      "number": "3",
+      "label": "Figure 3",
+      "caption": "Figure 3: An example of the attention mechanism following long-distance dependencies in the encoder self-attention in layer 5 of 6. Many of the attention heads attend to a distant dependency of the verb ‘making’, completing the phrase ‘making...more difficult’. Attentions here shown only for the word ‘making’. Different colors represent different heads. Best viewed in color.",
+      "caption_bbox": [
+        108.0,
+        312.311279296875,
+        504.1712646484375,
+        355.07708740234375
+      ],
+      "mentions": [],
+      "region_bbox": [
+        119.66806030273438,
+        84.25202941894531,
+        504.72137451171875,
+        302.05999755859375
+      ],
+      "nearby_text": [
+        {
+          "text": "Attention Visualizations",
+          "bbox": [
+            108.0,
+            72.78716278076172,
+            230.76795959472656,
+            84.74236297607422
+          ]
+        },
+        {
+          "text": "It",
+          "bbox": [
+            119.62169647216797,
+            156.1603240966797,
+            129.9752960205078,
+            160.4853515625
+          ]
+        },
+        {
+          "text": "It",
+          "bbox": [
+            119.62169647216797,
+            241.3820343017578,
+            129.9752960205078,
+            245.70704650878906
+          ]
+        }
+      ],
+      "group_image": null
+    },
+    {
+      "image_path": "page_014_fig_01.png",
+      "page": 14,
+      "bbox": [
+        117.92073059082031,
+        119.90110778808594,
+        507.7409973144531,
+        645.64404296875
+      ],
+      "match_status": "matched",
+      "type": "figure",
+      "number": "4",
+      "label": "Figure 4",
+      "caption": "Figure 4: Two attention heads, also in layer 5 of 6, apparently involved in anaphora resolution. Top: Full attentions for head 5. Bottom: Isolated attentions from just the word ‘its’ for attention heads 5 and 6. Note that the attentions are very sharp for this word.",
+      "caption_bbox": [
+        108.0,
+        614.281494140625,
+        505.3879699707031,
+        646.0620727539062
+      ],
+      "mentions": [],
+      "region_bbox": [
+        121.97625732421875,
+        123.90110778808594,
+        503.7409973144531,
+        641.64404296875
+      ],
+      "nearby_text": [
+        {
+          "text": "The",
+          "bbox": [
+            121.92073059082031,
+            199.1611328125,
+            134.32249450683594,
+            215.2154083251953
+          ]
+        },
+        {
+          "text": "The",
+          "bbox": [
+            121.92073059082031,
+            312.11932373046875,
+            134.32249450683594,
+            328.1736145019531
+          ]
+        }
+      ],
+      "group_image": null
+    },
+    {
+      "image_path": "page_015_fig_01.png",
+      "page": 15,
+      "bbox": [
+        116.73013305664062,
+        134.21046447753906,
+        503.3510437011719,
+        622.1871337890625
+      ],
+      "match_status": "matched",
+      "type": "figure",
+      "number": "5",
+      "label": "Figure 5",
+      "caption": "Figure 5: Many of the attention heads exhibit behaviour that seems related to the structure of the sentence. We give two such examples above, from two different heads from the encoder self-attention at layer 5 of 6. The heads clearly learned to perform different tasks.",
+      "caption_bbox": [
+        108.0,
+        602.3233032226562,
+        504.0014953613281,
+        634.1801147460938
+      ],
+      "mentions": [],
+      "region_bbox": [
+        120.78546905517578,
+        138.21046447753906,
+        499.3510437011719,
+        618.1871337890625
+      ],
+      "nearby_text": [
+        {
+          "text": "The",
+          "bbox": [
+            120.73013305664062,
+            431.96942138671875,
+            133.1707763671875,
+            448.07403564453125
+          ]
+        },
+        {
+          "text": "The",
+          "bbox": [
+            120.73013305664062,
+            545.2817993164062,
+            133.1707763671875,
+            561.3864135742188
+          ]
+        }
+      ],
+      "group_image": null
+    }
+  ]
+}
