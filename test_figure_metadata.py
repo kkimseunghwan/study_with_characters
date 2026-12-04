@@ -43,6 +43,33 @@ class FigureMetadataTests(unittest.TestCase):
                 pix = pymupdf.Pixmap(str(out / record['image_path']))
                 self.assertEqual(pix.pixel(pix.width // 2, pix.height // 2), (0, 0, 255))
 
+    def test_sample_panel_titles_and_shared_caption(self):
+        source = Path(__file__).parent / '_documents/paper_1/source/original.pdf'
+        with tempfile.TemporaryDirectory() as temp, pymupdf.open(source) as paper:
+            root = Path(temp)
+            sample = root / 'page.pdf'
+            with pymupdf.open() as doc:
+                doc.insert_pdf(paper, from_page=3, to_page=3)
+                doc.save(sample)
+            with patch.object(getFigure, 'PREVIEW_LIMIT', 0):
+                getFigure.extract_pdfs(sample, root)
+            manifest = json.loads((root / 'metadata.json').read_text())
+            group, = manifest['groups']
+            self.assertTrue((root / group['image_path']).is_file())
+            self.assertEqual(group['label'], 'Figure 2')
+            page = paper[3]
+            titles = [page.search_for(title)[0] for title in
+                      ('Multi-Head Attention', 'Scaled Dot-Product Attention')]
+            panels = manifest['images']
+            self.assertEqual(len(panels), 2)
+            for i, panel in enumerate(panels):
+                box = pymupdf.Rect(panel['bbox'])
+                self.assertTrue(box.contains(titles[i]))
+                self.assertFalse(box.intersects(titles[1-i]))
+                self.assertEqual(panel['group_image'], group['image_path'])
+                self.assertTrue(pymupdf.Rect(group['bbox']).contains(box))
+            self.assertTrue(pymupdf.Rect(group['bbox']).contains(panels[0]['caption_bbox']))
+
     def test_competing_captions_and_grouped_references(self):
         region = pymupdf.Rect(10, 50, 110, 150)
         captions = [{'box': pymupdf.Rect(10, y, 100, y + 10)} for y in (30, 160)]
