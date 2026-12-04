@@ -8,8 +8,17 @@ import pymupdf
 
 # Keep identifiers as strings so that Table IV and Figure S2 retain their notation.
 NUMBER = r"(?:[A-Z]?\d+(?:[.-]\d+)*[a-z]?|[IVXLCDM]+)"
+LABEL_TYPES = {
+    'figure': ('figure', 'figures', 'fig', 'fig.', 'figs', 'figs.', '그림'),
+    'table': ('table', 'tables', 'tab', 'tab.', '표'),
+    'scheme': ('scheme', 'schemes', '도식'),
+    'plate': ('plate', 'plates', '도판'),
+    'diagram': ('diagram', 'diagrams', '도해'),
+}
+ALIASES = {alias: kind for kind, aliases in LABEL_TYPES.items() for alias in aliases}
+PREFIX = '|'.join(re.escape(s) for s in sorted(ALIASES, key=len, reverse=True))
 LABEL = re.compile(
-    rf"(?<![\w])(?P<kind>figures?|figs?\.?|tables?|tab\.?|그림|표)\s*"
+    rf"(?<![\w])(?P<kind>{PREFIX})\s*"
     rf"(?P<number>{NUMBER})(?![A-Za-z0-9])", re.IGNORECASE | re.ASCII
 )
 CAPTION_SEPARATOR = re.compile(r"^\s*[:.：)–—-]")
@@ -22,8 +31,7 @@ BODY_START = re.compile(
 
 def identity(match):
     kind = match['kind'].lower()
-    return ('figure' if kind.startswith('fig') or kind == '그림' else 'table',
-            match['number'].upper())
+    return ALIASES[kind], match['number'].upper()
 
 
 NEXT_NUMBER = re.compile(
@@ -35,7 +43,7 @@ NEXT_NUMBER = re.compile(
 def mentioned_keys(paragraph):
     for match in LABEL.finditer(paragraph):
         kind, previous = identity(match)
-        plural = match['kind'].lower().rstrip('.') in {'figures', 'figs', 'tables'}
+        plural = match['kind'].lower().rstrip('.') in {'figures', 'figs', 'tables', 'schemes', 'plates', 'diagrams'}
         if plural and re.fullmatch(r'\d+-\d+', previous):
             first, last = map(int, previous.split('-'))
             if 0 < last - first <= 100:
@@ -94,7 +102,7 @@ def read_document_text(doc):
                 # Unpunctuated prose such as "Table 2 summarizes ..." is a reference.
                 if (not tail.strip() or CAPTION_SEPARATOR.match(tail)
                         or (tail.startswith(' ') and not BODY_START.match(tail.strip())
-                            and tail.strip()[0].isupper())):
+                            and (tail.strip()[0].isupper() or '가' <= tail.strip()[0] <= '힣'))):
                     captions.append({
                         'key': identity(match), 'label': match[0], 'text': paragraph,
                         'box': box,
@@ -179,3 +187,39 @@ def metadata_for(filename, page, clip, caption, status, references):
         'caption_bbox': list(caption['box']) if caption else None,
         'mentions': references.get((kind, number), []),
     }
+
+
+def panel_layout(page, regions, captions):
+    """Assign nearby short text lines to a single panel in unrotated coordinates."""
+    expanded = [pymupdf.Rect(r) for r in regions]
+    candidates = [[] for _ in regions]
+    data = page.get_text('dict', flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES)
+    for block in data['blocks']:
+        for line in block.get('lines', []):
+            box = pymupdf.Rect(line['bbox'])
+            text = ''.join(span['text'] for span in line['spans']).strip()
+            if not text or any(box.intersects(c['box']) for c in captions):
+                continue
+            distances = []
+            for i, r in enumerate(regions):
+                dx = max(r.x0 - box.x1, box.x0 - r.x1, 0)
+                dy = max(r.y0 - box.y1, box.y0 - r.y1, 0)
+                if dy <= 18 and horizontal_overlap(r, box) >= 0.5:
+                    distances.append((dy, i))
+                elif dx <= 10 and min(r.y1, box.y1) - max(r.y0, box.y0) >= box.height / 2:
+                    distances.append((dx, i))
+            if not distances:
+                continue
+            distances.sort()
+            distance, index = distances[0]
+            if len(distances) > 1 and distances[1][0] - distance < 3:
+                continue
+            region = regions[index]
+            if region.contains(box):
+                continue
+            # Preserve uncertain adjacent text for review without asserting a caption.
+            candidates[index].append({'text': text, 'bbox': list(box)})
+            if (len(text) <= 64 and box.width <= max(region.width * 2.0, 75)
+                    and not text.endswith(('.', '。')) and len(block['lines']) <= 4):
+                expanded[index] |= box
+    return expanded, candidates
