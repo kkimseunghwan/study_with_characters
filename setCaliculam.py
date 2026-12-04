@@ -20,14 +20,10 @@ DAILY_STUDY_TIME = "30분"
 DELETE_REMOTE_FILE = True
 
 
+
+
 def get_api_key():
-    key = os.getenv("GEMINI_API_KEY")
-    if not key:
-        try:
-            from google.colab import userdata
-            key = userdata.get("GEMINI_API_KEY")
-        except Exception as error:
-            raise RuntimeError("GEMINI_API_KEY 환경 변수 또는 Colab Secrets를 설정하세요.") from error
+    key = os.environ["FIRST_GEMINI_API_KEY"]
     if not key or not key.strip():
         raise RuntimeError("GEMINI_API_KEY가 비어 있습니다.")
     return key.strip()
@@ -46,6 +42,7 @@ def load_prompts(path):
 
 
 def main():
+    print("시작")
     total_start = time.perf_counter()
     pdf_path = Path(PDF_PATH).expanduser().resolve()
     prompt_path = Path(PROMPT_PATH).expanduser().resolve()
@@ -126,3 +123,6 @@ def main():
     if usage is not None:
         print("\n[토큰 사용량]", usage, sep="\n")
         output_tokens = getattr(usage, "total_output_tokens", None)
+
+if __name__ == "__main__":
+    main()
