@@ -13,7 +13,7 @@ from threading import Timer
 
 TEST_MESSAGE = "한서윤, 오늘 공부할 내용을 한 문장으로 소개해 줘."
 DEFAULT_CHARACTER = Path(__file__).resolve().parent / "_character/한서윤/char_prompts.md"
-DEFAULT_MODEL = "gemini-3.1-flash-lite"
+DEFAULT_MODEL = "gemini-3.6-flash"
 DEFAULT_TIMEOUT_SECONDS = 30
 
 
